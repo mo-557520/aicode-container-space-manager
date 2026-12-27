@@ -1,0 +1,780 @@
+/* 浮光玻璃主题层：实际表面由 optical-glass.js 的 WebGL / Canvas 绘制，CSS 只承载内容与不可用时的降级。 */
+:root { color-scheme: dark; }
+html, body { min-height: 100%; background: #03050b; overscroll-behavior-x: none; }
+body { min-height: 100vh; min-height: var(--csm-viewport-height, 100dvh); overflow-x: hidden; background-color: #0a1020 !important; background-image: radial-gradient(ellipse 75% 42% at 50% 0%, rgb(35 47 76 / .58), transparent 80%), linear-gradient(180deg, #0a1020, #111827 100%) !important; }
+html[data-csm-theme="light"] body { background-color: #eef3fa !important; background-image: radial-gradient(ellipse 78% 48% at 50% 0%, rgb(190 198 220 / .58), transparent 82%), linear-gradient(180deg, #e9edf5, #f2f1f6 100%) !important; color-scheme: light; }
+html:not([data-csm-theme="light"]) body { background-color: #0a1020 !important; background-image: radial-gradient(ellipse 75% 42% at 50% 0%, rgb(35 47 76 / .58), transparent 80%), linear-gradient(180deg, #0a1020, #111827 100%) !important; }
+
+csm-optical-stage {
+  --optic-rgb: 102 221 245;
+  --optic-accent: #66ddf5;
+  --optic-light: #ddfbff;
+  --optic-ink: #f8f3fb;
+  --optic-muted: #c8bfd4;
+  display: block;
+  min-height: 100vh;
+  min-height: var(--csm-viewport-height, 100dvh);
+  color: var(--optic-ink);
+}
+csm-optical-stage[theme="rose"] { --optic-rgb: 255 118 185; --optic-accent: #ff76b9; --optic-light: #ffd8eb; }
+csm-optical-stage[theme="iris"] { --optic-rgb: 174 138 255; --optic-accent: #ae8aff; --optic-light: #e3dcff; }
+csm-optical-stage[theme="ice"] { --optic-rgb: 102 221 245; --optic-accent: #66ddf5; --optic-light: #ddfbff; }
+csm-optical-stage[theme="amber"] { --optic-rgb: 255 169 100; --optic-accent: #ffa964; --optic-light: #fff0d1; }
+csm-optical-stage[color-mode="dark"] { background: radial-gradient(ellipse 78% 42% at 50% 2%, rgb(43 53 78 / .42), transparent 78%), linear-gradient(180deg, #0a1020, #111827); }
+csm-optical-stage[color-mode="light"] { background: radial-gradient(ellipse 76% 42% at 50% 80%, rgb(var(--optic-rgb) / .16), transparent 74%), linear-gradient(180deg, #e9edf5, #f2f1f6); }
+csm-optical-stage[color-mode="light"] .space-app { --optic-ink: #211b2b; --optic-muted: #665d70; --border: rgb(55 37 72 / .15); --border-strong: rgb(55 37 72 / .24); --shadow: 0 22px 62px rgb(53 38 69 / .14); }
+csm-optical-stage[color-mode="light"] .topbar,
+csm-optical-stage[color-mode="light"] .bottom-nav,
+csm-optical-stage[color-mode="light"] .csm-drawer,
+csm-optical-stage[color-mode="light"] .csm-sheet,
+csm-optical-stage[color-mode="light"] .csm-dialog-panel { background: rgb(255 255 255 / .58) !important; border-color: rgb(55 37 72 / .18) !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .84), 0 16px 46px rgb(63 44 81 / .14) !important; backdrop-filter: blur(14px) saturate(1.18); -webkit-backdrop-filter: blur(14px) saturate(1.18); }
+csm-optical-stage[color-mode="light"] .optical-environment { opacity: 1; mix-blend-mode: normal !important; }
+csm-optical-stage[color-mode="light"] .nav-optical-puck { border: 0; background: linear-gradient(134deg, rgb(255 255 255 / .5), rgb(255 255 255 / .16) 54%, rgb(var(--optic-rgb) / .18)), radial-gradient(ellipse at 50% 100%, rgb(var(--optic-rgb) / .4), transparent 76%); box-shadow: inset 0 1px 2px rgb(255 255 255 / .9), inset 0 0 0 1px rgb(var(--optic-rgb) / .3), 0 6px 20px rgb(var(--optic-rgb) / .34); }
+
+csm-optical-stage .space-app,
+.space-app {
+  --accent: var(--optic-accent);
+  --accent-strong: color-mix(in srgb, var(--optic-accent) 78%, #ffffff 22%);
+  --accent-soft: var(--optic-light);
+  --text: var(--optic-ink);
+  --muted: var(--optic-muted);
+  --muted2: color-mix(in srgb, var(--optic-muted) 78%, #ffffff 22%);
+  --border: rgb(255 255 255 / .13);
+  --border-strong: rgb(255 255 255 / .24);
+  --surface: rgb(9 9 18 / .52);
+  --surface2: rgb(255 255 255 / .055);
+  --surface3: rgb(var(--optic-rgb) / .12);
+  --field: rgb(0 0 0 / .25);
+  --sheet-bg: rgb(7 7 15 / .76);
+  --dialog-bg: rgb(7 7 15 / .8);
+  --input-bg: rgb(0 0 0 / .32);
+  --nav-bg: rgb(8 8 16 / .7);
+  --drawer-bg: rgb(6 6 14 / .78);
+  --drawer-active: rgb(var(--optic-rgb) / .17);
+  --drawer-active-text: var(--optic-light);
+  --card-highlight: rgb(var(--optic-rgb) / .13);
+  --icon-tile: rgb(var(--optic-rgb) / .18);
+  --badge-bg: rgb(var(--optic-rgb) / .2);
+  --badge-text: var(--optic-light);
+  --tag-bg: rgb(var(--optic-rgb) / .16);
+  --tag-text: var(--optic-light);
+  --purpose-bg: rgb(var(--optic-rgb) / .085);
+  --soft: rgb(255 255 255 / .055);
+  --soft-strong: rgb(255 255 255 / .11);
+  --shadow: 0 24px 70px rgb(0 0 0 / .45);
+  --glass-bg: linear-gradient(155deg, rgb(255 255 255 / .12), rgb(255 255 255 / .045) 34%, rgb(255 255 255 / .018) 62%, rgb(var(--optic-rgb) / .07)), rgb(9 10 20 / .56);
+  --glass-border: rgb(255 255 255 / .2);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 0 0 1px rgb(255 255 255 / .04), inset 0 -1px 0 rgb(var(--optic-rgb) / .4), inset 0 -18px 26px -18px rgb(var(--optic-rgb) / .56), inset 0 18px 26px -22px rgb(255 255 255 / .2), 0 18px 34px -16px rgb(var(--optic-rgb) / .38), 0 8px 18px rgb(0 0 0 / .28);
+  --glass-blur: blur(16px) saturate(1.35);
+  background: transparent !important;
+  color: var(--text);
+}
+.space-app.theme-light {
+  --glass-panel: rgb(255 255 255 / .68);
+  --optic-light: #493554;
+  --optic-light: color-mix(in srgb, var(--optic-accent) 44%, #181125);
+  --optic-ink: #20202a;
+  --optic-muted: #5d5768;
+  --text: var(--optic-ink);
+  --muted: var(--optic-muted);
+  --muted2: #766f83;
+  --border: rgb(45 32 65 / .15);
+  --border-strong: rgb(45 32 65 / .27);
+  --surface: rgb(255 255 255 / .58);
+  --surface2: rgb(255 255 255 / .4);
+  --surface3: rgb(var(--optic-rgb) / .14);
+  --field: rgb(255 255 255 / .58);
+  --sheet-bg: rgb(249 247 253 / .84);
+  --dialog-bg: rgb(249 247 253 / .9);
+  --input-bg: rgb(255 255 255 / .72);
+  --nav-bg: rgb(249 247 253 / .76);
+  --drawer-bg: rgb(249 247 253 / .84);
+  --drawer-active: rgb(var(--optic-rgb) / .14);
+  --drawer-active-text: color-mix(in srgb, var(--optic-accent) 72%, #1c1625 28%);
+  --card-highlight: rgb(var(--optic-rgb) / .11);
+  --soft: rgb(45 32 65 / .06);
+  --soft-strong: rgb(45 32 65 / .12);
+  --shadow: 0 24px 70px rgb(56 34 74 / .18);
+  --glass-bg: linear-gradient(155deg, rgb(255 255 255 / .84), rgb(255 255 255 / .56) 36%, rgb(255 255 255 / .4) 66%, rgb(var(--optic-rgb) / .12)), rgb(255 255 255 / .5);
+  --glass-border: rgb(255 255 255 / .8);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .96), inset 0 -1px 0 rgb(var(--optic-rgb) / .34), inset 0 -18px 24px -20px rgb(var(--optic-rgb) / .42), inset 0 16px 24px -24px rgb(255 255 255 / .9), 0 18px 34px -18px rgb(var(--optic-rgb) / .3), 0 6px 16px rgb(46 34 62 / .1);
+  --glass-blur: blur(16px) saturate(1.28);
+}
+
+/* WebGL 不可用时保留同一层级、状态和操作反馈，但不冒充真实折射。 */
+csm-optical-stage[data-optical-fallback="true"] .space-app {
+  background: radial-gradient(ellipse 70% 42% at 50% 100%, rgb(var(--optic-rgb) / .16), transparent 72%) !important;
+}
+csm-optical-stage[data-optical-fallback="true"] .optical-surface,
+csm-optical-stage[data-optical-fallback="true"] .storage-card,
+csm-optical-stage[data-optical-fallback="true"] .category-card,
+csm-optical-stage[data-optical-fallback="true"] .file-card,
+csm-optical-stage[data-optical-fallback="true"] .csm-sheet,
+csm-optical-stage[data-optical-fallback="true"] .csm-dialog-panel {
+  background: linear-gradient(145deg, rgb(255 255 255 / .085), rgb(var(--optic-rgb) / .09)), rgb(10 9 19 / .86) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 18px 48px rgb(0 0 0 / .34) !important;
+}
+
+/* 内容层只定义材质容器与边缘，光泽、背光和局部反射交给 shader。 */
+csm-optical-stage .app-shell,
+csm-optical-stage .subpage,
+csm-optical-stage .page-content { position: relative; z-index: 1; }
+csm-optical-stage .topbar,
+csm-optical-stage .scan-chip,
+csm-optical-stage .storage-card,
+csm-optical-stage .category-card,
+csm-optical-stage .quick-tool,
+csm-optical-stage .file-table-scroll,
+csm-optical-stage .file-card,
+csm-optical-stage .file-table-head,
+csm-optical-stage .page-intro,
+csm-optical-stage .stat-card,
+csm-optical-stage .map-card,
+csm-optical-stage .empty-card,
+csm-optical-stage .subpage-header,
+csm-optical-stage .csm-sheet,
+csm-optical-stage .csm-dialog-panel,
+csm-optical-stage .selection-bar,
+csm-optical-stage .csm-drawer,
+csm-optical-stage .setting-row,
+csm-optical-stage .ai-settings,
+csm-optical-stage .file-facts,
+csm-optical-stage .viewer-block,
+csm-optical-stage .viewer-empty,
+csm-optical-stage .ai-result,
+csm-optical-stage .chat-config,
+csm-optical-stage .chat-composer,
+csm-optical-stage .chat-status-bar,
+csm-optical-stage .chat-sessions,
+csm-optical-stage .chat-session-item,
+csm-optical-stage .context-menu,
+csm-optical-stage .search-field,
+csm-optical-stage .dialog-picker,
+csm-optical-stage .picker-list,
+csm-optical-stage .start-card,
+csm-optical-stage .scope-notice,
+csm-optical-stage .guide-page,
+csm-optical-stage .create-option,
+csm-optical-stage .column-order-list,
+csm-optical-stage .about-hero,
+csm-optical-stage .trash-card,
+csm-optical-stage .option-row,
+csm-optical-stage .check-row,
+csm-optical-stage .chat-bubble,
+csm-optical-stage .chat-empty,
+csm-optical-stage .list-footer,
+csm-optical-stage .analysis-crumbs {
+  border-color: var(--glass-border, rgb(255 255 255 / .2)) !important;
+  background: var(--glass-bg, rgb(9 10 20 / .56)) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+.space-app.theme-light .topbar,
+.space-app.theme-light .scan-chip,
+.space-app.theme-light .storage-card,
+.space-app.theme-light .category-card,
+.space-app.theme-light .quick-tool,
+.space-app.theme-light .file-table-scroll,
+.space-app.theme-light .file-card,
+.space-app.theme-light .file-table-head,
+.space-app.theme-light .page-intro,
+.space-app.theme-light .stat-card,
+.space-app.theme-light .map-card,
+.space-app.theme-light .empty-card,
+.space-app.theme-light .subpage-header,
+.space-app.theme-light .csm-sheet,
+.space-app.theme-light .csm-dialog-panel,
+.space-app.theme-light .selection-bar,
+.space-app.theme-light .csm-drawer,
+.space-app.theme-light .setting-row,
+.space-app.theme-light .ai-settings,
+.space-app.theme-light .file-facts,
+.space-app.theme-light .viewer-block,
+.space-app.theme-light .viewer-empty,
+.space-app.theme-light .ai-result,
+.space-app.theme-light .chat-config,
+.space-app.theme-light .chat-composer,
+.space-app.theme-light .chat-status-bar,
+.space-app.theme-light .chat-sessions,
+.space-app.theme-light .chat-session-item,
+.space-app.theme-light .context-menu,
+.space-app.theme-light .search-field,
+.space-app.theme-light .dialog-picker,
+.space-app.theme-light .picker-list,
+.space-app.theme-light .start-card,
+.space-app.theme-light .scope-notice,
+.space-app.theme-light .guide-page,
+.space-app.theme-light .create-option,
+.space-app.theme-light .column-order-list,
+.space-app.theme-light .about-hero,
+.space-app.theme-light .trash-card,
+.space-app.theme-light .option-row,
+.space-app.theme-light .check-row,
+.space-app.theme-light .chat-bubble,
+.space-app.theme-light .chat-empty,
+.space-app.theme-light .list-footer,
+.space-app.theme-light .analysis-crumbs {
+  border-color: var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+
+/* 主题控制器与交互反馈。 */
+.optical-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 6px; }
+.optical-theme-copy { min-width: 0; display: grid; gap: 2px; }
+.optical-theme-copy strong { font-size: 13px; }
+.optical-theme-copy small { color: var(--muted); font-size: 11px; }
+.optical-theme-picker { display: flex; flex: none; gap: 7px; }
+.optical-theme-button { width: 28px; height: 28px; padding: 0; border: 1px solid rgb(255 255 255 / .23); border-radius: 50%; background: rgb(var(--theme-rgb) / .72); box-shadow: 0 0 12px rgb(var(--theme-rgb) / .38), inset 1px 1px 2px rgb(255 255 255 / .5); cursor: pointer; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.optical-theme-button:hover { transform: scale(1.08); }
+.optical-theme-button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px rgb(var(--theme-rgb) / .22), 0 0 18px rgb(var(--theme-rgb) / .66), inset 1px 1px 2px rgb(255 255 255 / .7); }
+.optical-theme-button:focus-visible { outline: 2px solid var(--optic-light); outline-offset: 3px; }
+.optical-theme-button.rose { --theme-rgb: 255 118 185; }
+.optical-theme-button.iris { --theme-rgb: 174 138 255; }
+.optical-theme-button.ice { --theme-rgb: 102 221 245; }
+.optical-theme-button.amber { --theme-rgb: 255 169 100; }
+
+csm-optical-stage button,
+csm-optical-stage .btn,
+csm-optical-stage .mini-btn,
+csm-optical-stage .icon-btn,
+csm-optical-stage .pill-button,
+csm-optical-stage .chat-send-btn,
+csm-optical-stage .chat-icon-btn { transition: transform .22s cubic-bezier(.21,.94,.17,1.045), color .22s ease, border-color .22s ease, background-color .22s ease, box-shadow .22s ease; }
+@media (hover: hover) and (pointer: fine) {
+  csm-optical-stage button:hover:not(.entry-main, .more-button) { border-color: rgb(var(--optic-rgb) / .32) !important; }
+}
+csm-optical-stage .space-app button:active:not(:disabled) { opacity: .94; }
+csm-optical-stage .icon-btn,
+csm-optical-stage .mini-btn,
+csm-optical-stage .btn,
+csm-optical-stage .pill-button { border-color: rgb(255 255 255 / .14) !important; background: rgb(255 255 255 / .055) !important; color: var(--text); }
+csm-optical-stage .btn-primary,
+csm-optical-stage .chat-send-btn { background: linear-gradient(135deg, rgb(var(--optic-rgb) / .88), rgb(var(--optic-rgb) / .46)) !important; border-color: rgb(255 255 255 / .35) !important; box-shadow: 0 0 24px rgb(var(--optic-rgb) / .32), inset 1px 1px 1px rgb(255 255 255 / .32) !important; }
+csm-optical-stage .btn-danger,
+csm-optical-stage .danger { color: var(--danger) !important; }
+csm-optical-stage .icon-btn.active,
+csm-optical-stage .bottom-nav-item.active,
+csm-optical-stage .option-row.active,
+csm-optical-stage .check-row.checked { color: var(--optic-light) !important; background: rgb(var(--optic-rgb) / .16) !important; }
+csm-optical-stage .bottom-nav { border: 1px solid rgb(255 255 255 / .13) !important; border-bottom: 0 !important; border-radius: 22px 22px 0 0 !important; background: rgb(7 7 15 / .7) !important; box-shadow: 0 -12px 34px rgb(var(--optic-rgb) / .1), inset 0 1px 0 rgb(255 255 255 / .13) !important; overflow: visible !important; }
+csm-optical-stage .bottom-nav-item.active { background: transparent !important; box-shadow: none !important; }
+csm-optical-stage .nav-optical-puck { position: absolute; z-index: 0; pointer-events: none; top: 50%; left: var(--nav-active-position, 37.5%); width: auto; height: 70%; aspect-ratio: 1; max-width: calc((100% - 48px) / 4 - 8px); transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: linear-gradient(134deg, rgb(255 255 255 / .12), rgb(255 255 255 / .043) 54%, rgb(var(--optic-rgb) / .12)), radial-gradient(ellipse at 50% 100%, rgb(var(--optic-rgb) / .42), transparent 74%); box-shadow: inset 0 1px 1px rgb(255 255 255 / .24), inset 0 0 2px rgb(255 255 255 / .5), inset 0 0 0 1px rgb(var(--optic-rgb) / .32), 0 2px 9px rgb(9 0 8 / .22), 0 0 24px rgb(var(--optic-rgb) / .42); transition: left 460ms cubic-bezier(.21,.94,.17,1.045); }
+csm-optical-stage .bottom-nav-item { position: relative; z-index: 1; background: transparent !important; }
+csm-optical-stage .bottom-nav-item.active { color: var(--optic-light) !important; text-shadow: 0 0 12px rgb(var(--optic-rgb) / .44); }
+@media (prefers-reduced-motion: reduce) { csm-optical-stage .nav-optical-puck { transition-duration: .001ms !important; } }
+
+/* 页面层次：保留原有业务布局，只将 surface 改为可透过光学层的深色玻璃。 */
+csm-optical-stage .storage-card { border-radius: 24px !important; padding: 18px 20px !important; }
+csm-optical-stage .category-grid { gap: 10px !important; border: 0 !important; overflow: visible !important; }
+csm-optical-stage .category-card { border: 1px solid rgb(255 255 255 / .12) !important; border-radius: 20px !important; min-height: 80px !important; }
+csm-optical-stage .quick-tools { gap: 10px !important; }
+csm-optical-stage .quick-tool { min-height: 42px !important; border-radius: 16px !important; }
+csm-optical-stage .file-table-scroll { border-radius: 22px !important; overflow: auto; }
+csm-optical-stage .file-table-head { border-radius: 20px 20px 0 0 !important; }
+csm-optical-stage .file-card { border-left: 0 !important; border-right: 0 !important; }
+csm-optical-stage .file-card:first-child { border-radius: 18px 18px 0 0 !important; }
+csm-optical-stage .file-card:last-child { border-radius: 0 0 18px 18px !important; }
+csm-optical-stage .section-head { color: var(--optic-light); }
+csm-optical-stage .section-head h2 { text-shadow: 0 0 18px rgb(var(--optic-rgb) / .22); }
+csm-optical-stage .stat-grid { gap: 10px !important; }
+csm-optical-stage .stat-card { border-radius: 20px !important; }
+csm-optical-stage .map-card { border-radius: 22px !important; padding: 10px !important; }
+csm-optical-stage .csm-sheet,
+csm-optical-stage .csm-dialog-panel,
+csm-optical-stage .csm-drawer { border-radius: 28px !important; }
+csm-optical-stage .subpage { padding-top: max(14px, env(safe-area-inset-top)) !important; }
+csm-optical-stage .subpage-header { border-radius: 20px !important; }
+csm-optical-stage .guide-page,
+csm-optical-stage .start-card { border-radius: 30px !important; }
+csm-optical-stage .start-option { border-radius: 22px !important; }
+csm-optical-stage .scope-notice { border-radius: 20px !important; }
+csm-optical-stage .chat-composer { border-radius: 24px !important; }
+csm-optical-stage .chat-status-bar { border-radius: 16px !important; }
+csm-optical-stage .chat-bubble { border-radius: 20px !important; }
+csm-optical-stage .chat-bubble.assistant { border-bottom-left-radius: 7px !important; }
+csm-optical-stage .chat-bubble.user { border-bottom-right-radius: 7px !important; }
+csm-optical-stage .viewer-block,
+csm-optical-stage .viewer-empty,
+csm-optical-stage .file-facts,
+csm-optical-stage .ai-result { border-radius: 22px !important; }
+csm-optical-stage .search-field,
+csm-optical-stage .dialog-picker,
+csm-optical-stage .picker-list { border-radius: 18px !important; }
+csm-optical-stage .entry-icon,
+csm-optical-stage .category-icon,
+csm-optical-stage .start-icon { box-shadow: 0 0 20px rgb(var(--optic-rgb) / .22), inset 1px 1px 2px rgb(255 255 255 / .24) !important; }
+csm-optical-stage .storage-used,
+csm-optical-stage .stat-value { text-shadow: 0 0 22px rgb(var(--optic-rgb) / .3); }
+csm-optical-stage .scan-spinner { border-color: rgb(255 255 255 / .25) !important; border-top-color: var(--optic-light) !important; box-shadow: 0 0 12px rgb(var(--optic-rgb) / .5); }
+csm-optical-stage .error-banner,
+csm-optical-stage .toast { border-color: rgb(var(--optic-rgb) / .4) !important; background: rgb(10 6 18 / .86) !important; box-shadow: 0 0 28px rgb(var(--optic-rgb) / .24), inset 0 1px 0 rgb(255 255 255 / .14) !important; }
+
+/* 深色常规 surface 交给 shader；浅色模式额外启用 backdrop 材质以维持对比度。 */
+csm-optical-stage[color-mode="dark"] .bottom-nav,
+csm-optical-stage[color-mode="dark"] .csm-drawer,
+csm-optical-stage[color-mode="dark"] .csm-sheet,
+csm-optical-stage[color-mode="dark"] .csm-dialog-panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+csm-optical-stage[color-mode="dark"] .space-app .guide-page { backdrop-filter: var(--glass-blur) !important; -webkit-backdrop-filter: var(--glass-blur) !important; }
+csm-optical-stage[color-mode="light"] .bottom-nav,
+csm-optical-stage[color-mode="light"] .csm-drawer,
+csm-optical-stage[color-mode="light"] .csm-sheet,
+csm-optical-stage[color-mode="light"] .csm-dialog-panel { backdrop-filter: blur(16px) saturate(1.3) !important; -webkit-backdrop-filter: blur(16px) saturate(1.3) !important; }
+
+@media (max-width: 640px) {
+  csm-optical-stage .storage-card { border-radius: 18px !important; padding: 16px !important; }
+  csm-optical-stage .category-card { border-radius: 16px !important; min-height: 68px !important; }
+  csm-optical-stage .topbar { border-radius: 22px !important; }
+  csm-optical-stage .bottom-nav { width: min(430px, calc(100% - 20px)) !important; left: 50% !important; transform: translateX(-50%) !important; }
+  .optical-theme-row { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  csm-optical-stage *, csm-optical-stage *::before, csm-optical-stage *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  csm-optical-stage button:hover { transform: none; }
+}
+
+csm-optical-stage .space-app .topbar,
+csm-optical-stage .space-app .scan-chip,
+csm-optical-stage .space-app .storage-card,
+csm-optical-stage .space-app .category-card,
+csm-optical-stage .space-app .quick-tool,
+csm-optical-stage .space-app .file-card,
+csm-optical-stage .space-app .file-table-head,
+csm-optical-stage .space-app .page-intro,
+csm-optical-stage .space-app .stat-card,
+csm-optical-stage .space-app .map-card,
+csm-optical-stage .space-app .empty-card,
+csm-optical-stage .space-app .subpage-header,
+csm-optical-stage .space-app .setting-row,
+csm-optical-stage .space-app .ai-settings,
+csm-optical-stage .space-app .file-facts,
+csm-optical-stage .space-app .viewer-block,
+csm-optical-stage .space-app .viewer-empty,
+csm-optical-stage .space-app .ai-result,
+csm-optical-stage .space-app .chat-config,
+csm-optical-stage .space-app .chat-composer,
+csm-optical-stage .space-app .chat-status-bar,
+csm-optical-stage .space-app .chat-sessions,
+csm-optical-stage .space-app .chat-session-item,
+csm-optical-stage .space-app .context-menu,
+csm-optical-stage .space-app .search-field,
+csm-optical-stage .space-app .dialog-picker,
+csm-optical-stage .space-app .picker-list,
+csm-optical-stage .space-app .scope-notice,
+csm-optical-stage .space-app .create-option,
+csm-optical-stage .space-app .column-order-list,
+csm-optical-stage .space-app .about-hero,
+csm-optical-stage .space-app .trash-card,
+csm-optical-stage .space-app .option-row,
+csm-optical-stage .space-app .check-row,
+csm-optical-stage .space-app .chat-bubble,
+csm-optical-stage .space-app .chat-empty,
+csm-optical-stage .space-app .list-footer,
+csm-optical-stage .space-app .analysis-crumbs {
+  border-radius: 18px !important;
+  border-color: var(--glass-border, rgb(255 255 255 / .2)) !important;
+  background: var(--glass-bg, rgb(9 10 20 / .56)) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage .space-app .csm-sheet,
+csm-optical-stage .space-app .csm-dialog-panel,
+csm-optical-stage .space-app .csm-drawer,
+csm-optical-stage .space-app .guide-page,
+csm-optical-stage .space-app .start-card { border-radius: 22px !important; }
+csm-optical-stage .scan-start-page { max-width: 520px; }
+csm-optical-stage .scan-start-page .start-card { padding: clamp(16px, 5vw, 26px); gap: 12px; background: var(--glass-panel, rgb(15 18 32 / .65)); }
+csm-optical-stage .scan-boundary { margin: 0; font-size: 12px; color: var(--muted); }
+csm-optical-stage .start-option { background: var(--surface2); padding: 16px; gap: 8px; }
+csm-optical-stage .start-option.quick { background: rgb(var(--optic-rgb) / .13); border-color: rgb(var(--optic-rgb) / .52); }
+csm-optical-stage .start-option-head strong { font-size: 16px; }
+csm-optical-stage .start-option-desc { font-size: 14px; line-height: 1.55; }
+csm-optical-stage .scan-scope { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+csm-optical-stage .scan-scope summary { padding: 11px 0; cursor: pointer; border-bottom: 1px solid var(--border); }
+csm-optical-stage .start-guide-row { justify-content: center; }
+csm-optical-stage .start-guide-row .mini-btn { min-height: 44px; font-size: 13px; }
+csm-optical-stage .space-app .start-option,
+csm-optical-stage .space-app .create-option,
+csm-optical-stage .space-app .chat-session-item,
+csm-optical-stage .space-app .about-hero { border-radius: 16px !important; }
+csm-optical-stage .space-app .icon-btn,
+csm-optical-stage .space-app .mini-btn,
+csm-optical-stage .space-app .btn,
+csm-optical-stage .space-app .switch,
+csm-optical-stage .space-app input,
+csm-optical-stage .space-app select { border-radius: 12px !important; }
+csm-optical-stage .space-app .file-table-scroll { max-width: 100%; overflow-x: auto !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+csm-optical-stage .space-app .file-card,
+csm-optical-stage .space-app .file-card:first-child,
+csm-optical-stage .space-app .file-card:last-child { margin: 5px 0; border: 1px solid rgb(255 255 255 / .1) !important; border-radius: 14px !important; }
+csm-optical-stage .space-app .bottom-nav {
+  left: 50% !important;
+  bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  width: min(430px, calc(100% - 24px)) !important;
+  height: 64px !important;
+  padding: 6px 10px !important;
+  transform: translateX(-50%) !important;
+  border: 1px solid var(--glass-border, rgb(255 255 255 / .2)) !important;
+  border-radius: 999px !important;
+  background: var(--glass-bg, rgb(9 10 20 / .56)) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage .space-app .bottom-nav-item { min-height: 48px !important; border-radius: 999px !important; background: transparent !important; opacity: .68; transition: color .26s ease, opacity .26s ease, transform .22s cubic-bezier(.21,.94,.17,1.045); }
+csm-optical-stage .space-app .bottom-nav-item .icon { width: 23px; height: 23px; transition: transform .4s cubic-bezier(.22,.84,.24,1.38), filter .45s ease; }
+csm-optical-stage .space-app .bottom-nav-item.active { opacity: 1; color: var(--optic-light) !important; background: transparent !important; box-shadow: none !important; }
+csm-optical-stage[color-mode="dark"] .space-app .bottom-nav-item.active { color: #fff !important; }
+csm-optical-stage .space-app .bottom-nav-item.active .icon { transform: scale(1.08); filter: drop-shadow(0 0 6px rgb(var(--optic-rgb) / .85)); }
+csm-optical-stage .space-app .bottom-nav-item:active { transform: scale(.88); opacity: .86; }
+csm-optical-stage .space-app .bottom-nav-item:focus-visible { outline: 2px solid var(--optic-accent) !important; outline-offset: -4px; border-radius: 999px; }
+@media (hover: hover) and (pointer: fine) {
+  csm-optical-stage .space-app .bottom-nav-item:hover:not(.active) { color: var(--optic-light); opacity: .92; }
+}
+csm-optical-stage .nav-optical-puck { height: 70% !important; aspect-ratio: 1 !important; }
+csm-optical-stage .subpage.subpage-scan-start {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  min-height: var(--csm-viewport-height, 100dvh) !important;
+  padding-top: max(16px, env(safe-area-inset-top)) !important;
+  padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  background: transparent !important;
+}
+csm-optical-stage .space-app .subpage.loading-page {
+  min-height: var(--loading-height, 100vh) !important;
+  min-height: 100dvh !important;
+  min-height: var(--csm-viewport-height, 100dvh) !important;
+  padding-block: max(28px, env(safe-area-inset-top), env(safe-area-inset-bottom)) !important;
+}
+@media (height: 0px) {
+  csm-optical-stage .space-app .subpage.loading-page { min-height: var(--loading-height, 100vh) !important; }
+}
+csm-optical-stage .space-app :is(.subpage-drawer, .subpage-settings) {
+  min-height: var(--settings-height, 100vh);
+  min-height: max(100dvh, var(--settings-height, 0px));
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+  background: transparent;
+}
+csm-optical-stage #app .subpage-settings :is(.csm-sheet, .subpage-header, .csm-sheet-body, .setting-row, .ai-settings, .column-order-list, .optical-theme-row) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+csm-optical-stage #app .subpage-settings :is(.subpage-header, .setting-row, .optical-theme-row, .column-order-list, .ai-settings) {
+  border-bottom: 1px solid var(--border) !important;
+}
+csm-optical-stage #app .subpage-settings .subpage-header { position: static; margin-bottom: 0; }
+csm-optical-stage #app .subpage-settings .csm-sheet-body { padding: 0; }
+csm-optical-stage #app .subpage-settings .settings-heading {
+  margin: 24px 6px 2px; font-size: 13px; font-weight: 700; color: var(--accent-soft);
+}
+csm-optical-stage #app .subpage-settings .settings-heading:first-child { margin-top: 16px; }
+csm-optical-stage #app .subpage-settings :is(.setting-row, .optical-theme-row, .ai-settings) { padding: 12px 6px; margin: 0; }
+.subpage-settings :is(.setting-info, .optical-theme-copy) strong { font-size: 14px; font-weight: 600; }
+.subpage-settings :is(.setting-info small, .optical-theme-copy small, .csm-sheet-hint) { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.subpage-settings .csm-sheet-body > .csm-sheet-hint { margin: 12px 6px; }
+.subpage-settings .ai-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.subpage-settings .ai-settings :is(.form-field, .csm-sheet-hint, .chat-toolbar) { margin: 0; min-width: 0; }
+.subpage-settings .chat-toolbar { flex-wrap: wrap; }
+.subpage-settings .column-order-item .mini-btn { min-width: 42px; min-height: 40px; }
+.subpage-settings .column-order-item { min-height: 48px; }
+@media (min-width: 600px) {
+  .subpage-settings .ai-settings { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .subpage-settings .ai-settings > :not(.form-field) { grid-column: 1 / -1; }
+}
+csm-optical-stage .topbar [data-action="ai-refresh-notes"] .icon { width: 21px; height: 21px; }
+csm-optical-stage #app .subpage-settings .column-order-list { margin: 0; }
+csm-optical-stage .space-app .bottom-nav-item.active:active { opacity: 1 !important; }
+csm-optical-stage .loading-card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  color: #f8f3fb;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+csm-optical-stage .loading-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 16px; color: var(--optic-light); background: rgb(var(--optic-rgb) / .14); }
+csm-optical-stage .loading-mark .icon { width: 24px; height: 24px; }
+csm-optical-stage .loading-copy { display: grid; gap: 6px; min-width: 0; }
+csm-optical-stage .loading-copy strong { font-size: clamp(13px, 3.7vw, 16px); font-weight: 650; overflow-wrap: anywhere; }
+csm-optical-stage .loading-copy span { color: rgb(248 243 251 / .72); font-size: 12px; overflow-wrap: anywhere; }
+csm-optical-stage .loading-spinner { width: 20px; height: 20px; border: 2px solid rgb(255 255 255 / .2); border-top-color: var(--optic-light); border-radius: 50%; animation: optical-loading 850ms linear infinite; }
+csm-optical-stage .loading-card p { grid-column: 1 / -1; margin: 0; color: rgb(248 243 251 / .68); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+@keyframes optical-loading { to { transform: rotate(360deg); } }
+csm-optical-stage[color-mode="light"] .space-app .topbar,
+csm-optical-stage[color-mode="light"] .space-app .scan-chip,
+csm-optical-stage[color-mode="light"] .space-app .storage-card,
+csm-optical-stage[color-mode="light"] .space-app .category-card,
+csm-optical-stage[color-mode="light"] .space-app .quick-tool,
+csm-optical-stage[color-mode="light"] .space-app .file-card,
+csm-optical-stage[color-mode="light"] .space-app .stat-card,
+csm-optical-stage[color-mode="light"] .space-app .map-card,
+csm-optical-stage[color-mode="light"] .space-app .empty-card,
+csm-optical-stage[color-mode="light"] .space-app .page-intro,
+csm-optical-stage[color-mode="light"] .space-app .viewer-block,
+csm-optical-stage[color-mode="light"] .space-app .viewer-empty,
+csm-optical-stage[color-mode="light"] .space-app .file-facts,
+csm-optical-stage[color-mode="light"] .space-app .setting-row,
+csm-optical-stage[color-mode="light"] .space-app .ai-settings,
+csm-optical-stage[color-mode="light"] .space-app .chat-composer,
+csm-optical-stage[color-mode="light"] .space-app .chat-status-bar,
+csm-optical-stage[color-mode="light"] .space-app .chat-bubble,
+csm-optical-stage[color-mode="light"] .space-app .option-row,
+csm-optical-stage[color-mode="light"] .space-app .check-row,
+csm-optical-stage[color-mode="light"] .space-app .search-field,
+csm-optical-stage[color-mode="light"] .space-app .dialog-picker,
+csm-optical-stage[color-mode="light"] .space-app .picker-list {
+  color: #201b28;
+  border-color: var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage[color-mode="light"] .space-app .bottom-nav { background: var(--glass-bg) !important; border-color: var(--glass-border) !important; box-shadow: var(--glass-shadow) !important; backdrop-filter: var(--glass-blur) !important; -webkit-backdrop-filter: var(--glass-blur) !important; }
+csm-optical-stage[color-mode="light"] .loading-card { color: #211b2b; background: var(--glass-bg) !important; border-color: var(--glass-border) !important; box-shadow: var(--glass-shadow) !important; backdrop-filter: var(--glass-blur) !important; -webkit-backdrop-filter: var(--glass-blur) !important; }
+csm-optical-stage[color-mode="light"] .loading-copy span,
+csm-optical-stage[color-mode="light"] .loading-card p { color: rgb(33 27 43 / .68); }
+@media (max-width: 640px) {
+  csm-optical-stage .space-app .bottom-nav { width: min(430px, calc(100% - 20px)) !important; left: 50% !important; }
+  csm-optical-stage .loading-card { margin: 0 auto; }
+}
+csm-optical-stage .space-app .bottom-nav-item { display: flex; align-items: center; justify-content: center; padding: 0; }
+csm-optical-stage .space-app .bottom-nav-item .icon { width: 23px; height: 23px; }csm-optical-stage .space-app .page .file-table-scroll,
+csm-optical-stage .space-app .page .file-table-scroll :is(.file-table-head, .file-card),
+csm-optical-stage .space-app .page .file-table-scroll + .list-footer {
+  margin: 0; border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+csm-optical-stage .space-app .page .file-table-scroll .file-card-list { gap: 0; }
+csm-optical-stage .space-app .page .file-table-scroll :is(.file-row, .file-table-head) { border-bottom: 1px solid var(--border) !important; }
+csm-optical-stage .space-app .page .file-table-scroll .file-row.selected { background: var(--drawer-active) !important; }
+csm-optical-stage .space-app.view-chat .chat-bottom { padding-bottom: max(84px, calc(74px + env(safe-area-inset-bottom))) !important; }
+csm-optical-stage .space-app.view-chat.chat-input-focus .chat-bottom { padding-bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+csm-optical-stage .space-app:not(.view-chat) .app-shell { padding-bottom: calc(92px + env(safe-area-inset-bottom)); padding-inline: clamp(12px, 3vw, 28px); }
+csm-optical-stage .space-app.view-home .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+csm-optical-stage .space-app.view-home .quick-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 580px) {
+  csm-optical-stage .space-app.view-home .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  csm-optical-stage .space-app.view-home .quick-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  csm-optical-stage .scan-start-page { max-width: 740px; }
+  csm-optical-stage .start-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1040px) {
+  csm-optical-stage .space-app.view-home .category-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  csm-optical-stage .space-app:not(.view-chat) .app-shell { max-width: 1240px; margin-inline: auto; }
+  csm-optical-stage .space-app.view-chat .chat-page { width: min(100%, 960px); margin-inline: auto; }
+}
+
+/* AI 对话：AI 回复按扁平文档流铺开，用户气泡保留主题玻璃。 */
+csm-optical-stage .space-app .chat-bubble.assistant,
+csm-optical-stage[color-mode="light"] .space-app .chat-bubble.assistant {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+csm-optical-stage .space-app .chat-empty,
+csm-optical-stage[color-mode="light"] .space-app .chat-empty {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+csm-optical-stage .space-app .chat-bubble.user {
+  border: 1px solid rgb(var(--optic-rgb) / .5) !important;
+  background: linear-gradient(135deg, rgb(var(--optic-rgb) / .42), rgb(var(--optic-rgb) / .26)) !important;
+  box-shadow: 0 8px 22px -12px rgb(var(--optic-rgb) / .55), inset 0 1px 0 rgb(255 255 255 / .24) !important;
+  color: #fff !important;
+  backdrop-filter: blur(12px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
+}
+csm-optical-stage[color-mode="light"] .space-app .chat-bubble.user {
+  background: linear-gradient(135deg, rgb(var(--optic-rgb) / .92), rgb(var(--optic-rgb) / .72)) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgb(0 0 0 / .18);
+}
+csm-optical-stage .space-app .chat-mode-pill {
+  color: var(--optic-light) !important;
+  border: 1px solid rgb(var(--optic-rgb) / .28);
+  background: rgb(var(--optic-rgb) / .18) !important;
+  font-weight: 600;
+}
+csm-optical-stage .space-app.view-chat .chat-bottom {
+  background: transparent !important;
+  border-top: 0 !important;
+}
+
+/* 设置分类卡、折叠面板与详情分区沿用厚半透明玻璃。 */
+csm-optical-stage .space-app .settings-home-card,
+csm-optical-stage .space-app .settings-fold,
+csm-optical-stage .space-app .detail-summary,
+csm-optical-stage .space-app .detail-fold,
+csm-optical-stage .space-app .detail-ai-note {
+  border-color: var(--glass-border, rgb(255 255 255 / .2)) !important;
+  background: var(--glass-bg, rgb(9 10 20 / .56)) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage[color-mode="light"] .space-app :is(.settings-home-card, .settings-fold, .detail-summary, .detail-fold, .detail-ai-note) {
+  color: #201b28;
+  border-color: var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage .space-app .detail-fold .file-facts,
+csm-optical-stage .space-app .settings-fold-body .scope-notice {
+  border: 0 !important;
+  border-top: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+csm-optical-stage .space-app .topbar { border-radius: 22px !important; }
+
+/* 清理操作栏沿用主题玻璃，主页快捷工具固定三列。 */
+csm-optical-stage .space-app .cleanup-bar {
+  border-color: var(--glass-border, rgb(255 255 255 / .2)) !important;
+  background: var(--glass-bg, rgb(9 10 20 / .56)) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage[color-mode="light"] .space-app .cleanup-bar {
+  color: #201b28;
+  border-color: var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage .space-app.view-home .quick-tools { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+/* 浅色模式不显示动态极光背景，仅深色模式加载。 */
+csm-optical-stage[data-flow="off"] .flow,
+csm-optical-stage[color-mode="light"] .flow {
+  display: none !important;
+}
+/* 清理结果提示与 AI 分析按钮。 */
+csm-optical-stage .space-app .cleanup-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+csm-optical-stage .space-app .cleanup-actions .mini-btn,
+csm-optical-stage .space-app .cleanup-actions .btn { min-height: 34px; }
+csm-optical-stage .space-app .cleanup-notice {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 9px 12px;
+  border: 1px solid var(--glass-border, rgb(255 255 255 / .2)) !important;
+  border-radius: 14px !important;
+  background: var(--glass-bg, rgb(9 10 20 / .56)) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage[color-mode="light"] .space-app .cleanup-notice {
+  color: #201b28;
+  border-color: var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage .space-app .cleanup-notice-icon { display: inline-flex; flex: none; color: var(--optic-light); }
+csm-optical-stage .space-app .cleanup-notice-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+csm-optical-stage .space-app .cleanup-notice-copy strong { font-size: 12.5px; font-weight: 650; }
+csm-optical-stage .space-app .cleanup-notice-copy small { color: var(--muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+csm-optical-stage .space-app .cleanup-notice .mini-btn { flex: none; }
+csm-optical-stage .space-app .cleanup-notice-close { width: 32px; padding: 0; justify-content: center; }
+@media (max-width: 420px) {
+  csm-optical-stage .space-app .cleanup-actions { width: 100%; }
+  csm-optical-stage .space-app .cleanup-actions .mini-btn,
+  csm-optical-stage .space-app .cleanup-actions .btn { flex: 1; }
+  csm-optical-stage .space-app .cleanup-notice { flex-wrap: wrap; }
+  csm-optical-stage .space-app .cleanup-notice-copy { flex-basis: 100%; }
+}
+/* 只读/执行模式按钮。 */
+csm-optical-stage .space-app .chat-mode-pill {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 30px;
+  border: 1px solid rgb(var(--optic-rgb) / .28);
+  color: var(--optic-light) !important; background: rgb(var(--optic-rgb) / .18) !important;
+}
+csm-optical-stage .space-app .chat-mode-pill .icon { width: 13px; height: 13px; }
+csm-optical-stage .space-app .chat-mode-pill.execute {
+  color: #ffe3e6 !important;
+  border-color: rgb(255 122 134 / .52) !important;
+  background: rgb(177 42 60 / .44) !important;
+}
+csm-optical-stage[color-mode="light"] .space-app .chat-mode-pill.execute {
+  color: #7e1a29 !important;
+  border-color: rgb(170 40 60 / .34) !important;
+  background: rgb(255 221 225 / .9) !important;
+}
+
+/* 用户消息快捷定位条与回到底部按钮。 */
+csm-optical-stage .space-app .chat-user-markers,
+csm-optical-stage[color-mode="light"] .space-app .chat-user-markers {
+  border-color: var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+csm-optical-stage .space-app .chat-user-marker span { background: rgb(var(--optic-rgb) / .58); }
+csm-optical-stage .space-app .chat-user-marker:hover span,
+csm-optical-stage .space-app .chat-user-marker:focus-visible span,
+csm-optical-stage .space-app .chat-user-marker:active span { background: var(--optic-light); }
+csm-optical-stage .space-app .chat-jump-bottom {
+  color: var(--text);
+  border-color: var(--glass-border) !important;
+  background: rgb(12 19 33 / .93) !important;
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .26) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+}
+csm-optical-stage[color-mode="light"] .space-app .chat-jump-bottom {
+  color: #201b28;
+  border-color: var(--glass-border) !important;
+  background: rgb(247 251 255 / .95) !important;
+  box-shadow: 0 8px 20px -12px rgb(30 60 90 / .45), inset 0 1px 0 rgb(255 255 255 / .8) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+}
+csm-optical-stage .space-app .chat-jump-bottom .icon { color: var(--optic-light); }
+csm-optical-stage[color-mode="light"] .space-app .chat-jump-bottom .icon { color: #1b5f78; }
+@media (max-width: 520px) {
+  csm-optical-stage .space-app .chat-jump-bottom { width: 36px; height: 36px; padding: 0; gap: 0; }
+  csm-optical-stage .space-app .chat-jump-bottom span { display: none; }
+}
+@media (max-width: 420px) {
+  csm-optical-stage .space-app.view-chat .chat-stage.has-markers .chat-body { padding-right: 36px; }
+  csm-optical-stage .space-app .chat-user-markers { right: 2px; }
+  csm-optical-stage .space-app .chat-jump-bottom { right: 8px; bottom: 8px; }
+}
